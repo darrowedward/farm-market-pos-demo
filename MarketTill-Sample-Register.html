@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MarketTill</title>
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #86868b;
+      --paper: #f5f5f7;
+      --panel: #ffffff;
+      --leaf: #007aff;
+      --leaf-deep: #0066d6;
+      --leaf-soft: #e8f1ff;
+      --amber: #ff9500;
+      --amber-soft: #fff4e5;
+      --line: rgba(0, 0, 0, 0.1);
+      --danger: #ff3b30;
+      --danger-soft: #ffebea;
+      --ok: #34c759;
+      --fill: #f2f2f7;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.18);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+    }
+    h1, h2, h3, .display {
+      font-family: var(--font);
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    input, select {
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--leaf) !important;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    }
+
+    .app {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding: 0.7rem 1.1rem 0.55rem;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: linear-gradient(180deg, #4da3ff 0%, #007aff 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 1px 2px rgba(0, 122, 255, 0.35);
+    }
+    .top-meta {
+      display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center;
+      font-size: 0.88rem; color: var(--muted);
+    }
+    .top-meta label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+    .top-meta select {
+      border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.55rem; min-width: 8rem;
+      background: var(--fill); color: var(--ink);
+    }
+    .pill {
+      background: var(--fill);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .nav {
+      display: inline-flex; flex-wrap: wrap; gap: 0;
+      background: var(--fill);
+      border-radius: 10px;
+      padding: 3px;
+      width: 100%;
+      margin-top: 0.15rem;
+    }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-weight: 500;
+      font-size: 0.88rem;
+      flex: 1 1 auto;
+      min-width: max-content;
+    }
+    .nav button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      font-weight: 600;
+    }
+    .back {
+      color: var(--leaf);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    #lockManagerBtn {
+      color: var(--leaf) !important;
+      border-color: var(--line) !important;
+      background: var(--fill) !important;
+    }
+
+    .workspace {
+      padding: 1rem 1.1rem 1.4rem;
+      width: min(1280px, 100%);
+      margin: 0 auto;
+    }
+
+    .view { display: none; animation: rise 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .sell-grid {
+      display: grid;
+      gap: 0.9rem;
+    }
+    @media (min-width: 980px) {
+      .sell-grid { grid-template-columns: 1.45fr 0.85fr; align-items: start; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .panel-h {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .panel-h h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .panel-b { padding: 1rem; }
+
+    .howto {
+      margin-bottom: 0.9rem;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      background: var(--fill);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    .howto strong { display: block; margin-bottom: 0.2rem; font-weight: 600; }
+
+    .search-wrap { position: relative; }
+    .search-row {
+      display: grid;
+      grid-template-columns: 170px 1fr auto;
+      gap: 0.5rem;
+    }
+    @media (max-width: 700px) {
+      .search-row { grid-template-columns: 1fr; }
+    }
+    .search-row input, .search-row select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.72rem 0.85rem;
+      background: var(--fill);
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.68rem 1rem;
+      font-weight: 600;
+      transition: transform 0.1s ease, filter 0.12s ease, background 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--leaf); color: #fff; }
+    .btn-primary:hover { background: var(--leaf-deep); }
+    .btn-secondary { background: var(--fill); color: var(--ink); border: 1px solid transparent; }
+    .btn-secondary:hover { background: #e8e8ed; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-ghost { background: transparent; color: var(--leaf); border: 0; font-weight: 500; }
+    .btn-ghost:hover { background: var(--leaf-soft); }
+    .btn-block { width: 100%; }
+    .btn-lg { padding: 0.9rem 1.1rem; font-size: 1.02rem; border-radius: 12px; }
+
+    .results {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      z-index: 30; background: #fff; border: 1px solid var(--line);
+      border-radius: 12px; box-shadow: var(--shadow-lg);
+      max-height: 280px; overflow: auto; display: none;
+    }
+    .results.open { display: block; }
+    .results button {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      padding: 0.75rem 0.9rem; border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: grid; grid-template-columns: 1fr auto; gap: 0.5rem;
+    }
+    .results button:last-child { border-bottom: 0; }
+    .results button:hover, .results button.active { background: var(--leaf-soft); }
+    .results .meta { color: var(--muted); font-size: 0.8rem; }
+
+    .chip {
+      border: 0; background: var(--fill); border-radius: 999px;
+      padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 500; color: var(--ink);
+    }
+    .chip:hover { background: var(--leaf-soft); color: var(--leaf-deep); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th {
+      text-align: left; font-size: 0.72rem; text-transform: none;
+      letter-spacing: 0; color: var(--muted); font-weight: 500;
+      padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--line);
+    }
+    td { padding: 0.6rem 0.3rem; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; }
+    .empty {
+      text-align: center; color: var(--muted); padding: 2rem 1rem;
+      border: 1px dashed var(--line); border-radius: 12px; background: var(--fill);
+    }
+    .qty {
+      display: inline-flex; align-items: center; gap: 0.2rem;
+    }
+    .qty button {
+      width: 28px; height: 28px; border-radius: 8px; border: 0; background: var(--fill); font-weight: 600; color: var(--ink);
+    }
+    .qty input {
+      width: 3rem; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 0.25rem; background: #fff;
+    }
+    .price-input {
+      width: 4.5rem; border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.35rem; background: #fff;
+    }
+    .badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em;
+      text-transform: uppercase; padding: 0.15rem 0.4rem; border-radius: 6px;
+      background: var(--leaf-soft); color: var(--leaf-deep);
+    }
+    .badge.free { background: var(--amber-soft); color: #9a5b00; }
+    .badge.refund { background: var(--danger-soft); color: var(--danger); }
+
+    .totals { display: grid; gap: 0.4rem; margin-bottom: 0.95rem; }
+    .totals .row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.92rem; }
+    .totals .grand {
+      margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1px solid var(--line);
+      font-size: 1.55rem; color: var(--ink); font-weight: 600; letter-spacing: -0.03em;
+    }
+    .stack { display: grid; gap: 0.5rem; }
+    .session {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.9rem;
+    }
+    .session div {
+      background: var(--fill); border: 0; border-radius: 12px; padding: 0.65rem 0.7rem; text-align: center;
+    }
+    .session strong { display: block; font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+    .session span { font-size: 0.7rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    .tools {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0.65rem;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.32);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 80;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: min(440px, 100%); background: rgba(255,255,255,0.96);
+      border-radius: 18px;
+      padding: 1.25rem; box-shadow: var(--shadow-lg); animation: rise 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .modal.wide { width: min(520px, 100%); }
+    .modal h3 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+    .modal p { margin: 0 0 0.9rem; color: var(--muted); }
+    .field { margin-bottom: 0.8rem; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.3rem; color: var(--muted); }
+    .field input, .field select {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; background: var(--fill);
+    }
+    .pay-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.8rem; }
+    .pay-toggle button {
+      border: 0; background: var(--fill); border-radius: 10px; padding: 0.65rem; font-weight: 600;
+    }
+    .pay-toggle button.active { background: var(--leaf-soft); color: var(--leaf-deep); box-shadow: inset 0 0 0 1.5px var(--leaf); }
+    .cash-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; margin-top: 0.45rem; }
+    .cash-quick button {
+      border: 0; background: var(--fill); border-radius: 8px; padding: 0.45rem; font-weight: 600; font-size: 0.84rem;
+    }
+    .receipt {
+      background: var(--fill); border: 1px solid var(--line); border-radius: 12px;
+      padding: 1rem; font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap;
+      max-height: 360px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%) translateY(16px);
+      background: rgba(29, 29, 31, 0.92); color: #fff; padding: 0.7rem 1.05rem; border-radius: 999px;
+      font-weight: 500; opacity: 0; pointer-events: none; transition: 0.22s ease; z-index: 90;
+      max-width: calc(100% - 2rem); text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .help-grid {
+      display: grid; gap: 0.75rem;
+    }
+    @media (min-width: 800px) { .help-grid { grid-template-columns: 1fr 1fr; } }
+    .help-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem;
+    }
+    .help-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .help-card p, .help-card li { color: var(--muted); font-size: 0.92rem; }
+    .help-card ul { margin: 0; padding-left: 1.1rem; }
+
+    .eod-grid {
+      display: grid; gap: 0.85rem;
+    }
+    @media (min-width: 900px) { .eod-grid { grid-template-columns: 1.1fr 0.9fr; } }
+    .denom {
+      display: grid; grid-template-columns: 1fr 90px 100px; gap: 0.4rem; align-items: center;
+      margin-bottom: 0.4rem; font-size: 0.9rem;
+    }
+    .denom input {
+      width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem; background: var(--fill);
+    }
+    .bar { height: 6px; border-radius: 999px; background: #e5e5ea; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #5ac8fa, #007aff); }
+
+    .hist-item {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: start;
+      padding: 0.8rem; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 0.45rem;
+      background: #fff; cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hist-item:hover { background: var(--fill); }
+    .hist-item.open { background: #fff; box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2); border-color: transparent; }
+    .hist-item .hist-summary {
+      display: flex; gap: 0.55rem; align-items: flex-start; min-width: 0;
+    }
+    .hist-item .hist-chevron {
+      flex: 0 0 auto; width: 1.1rem; color: var(--muted); font-weight: 600; line-height: 1.35;
+      transition: transform 0.15s ease;
+    }
+    .hist-item.open .hist-chevron { transform: rotate(90deg); color: var(--leaf); }
+    .hist-item .actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .hist-item .actions button {
+      border: 0; background: var(--fill); border-radius: 8px;
+      padding: 0.35rem 0.55rem; font-size: 0.78rem; font-weight: 600; color: var(--leaf);
+    }
+    .hist-details {
+      display: none; grid-column: 1 / -1; margin-top: 0.15rem;
+      padding-top: 0.65rem; border-top: 1px solid var(--line);
+    }
+    .hist-item.open .hist-details { display: block; }
+    .hist-details table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .hist-details th, .hist-details td {
+      text-align: left; padding: 0.35rem 0.4rem; border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .hist-details th { color: var(--muted); font-size: 0.75rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .hist-details td.num, .hist-details th.num { text-align: right; }
+    .hist-pay {
+      display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; margin-top: 0.55rem;
+      color: var(--muted); font-size: 0.84rem;
+    }
+    .hist-pay strong { color: var(--ink); }
+    .recent-receipt {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center;
+      width: 100%; text-align: left; border: 0; background: var(--fill);
+      border-radius: 12px; padding: 0.7rem 0.8rem; margin-bottom: 0.4rem; cursor: pointer;
+    }
+    .recent-receipt:hover { background: var(--leaf-soft); }
+    .recent-receipt strong { display: block; font-weight: 600; }
+    .recent-receipt small { color: var(--muted); }
+    .maintenance-grid {
+      display: grid; gap: 0.85rem;
+    }
+    @media (min-width: 900px) {
+      .maintenance-grid { grid-template-columns: 0.85fr 1.35fr; }
+    }
+    .list-toolbar {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;
+    }
+    .list-toolbar input {
+      flex: 1; min-width: 10rem; border: 1px solid var(--line);
+      border-radius: 10px; padding: 0.55rem 0.7rem; background: var(--fill);
+    }
+    .vendor-list {
+      display: grid; gap: 0.35rem; max-height: 530px; overflow: auto;
+    }
+    .vendor-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center;
+      width: 100%; text-align: left; border: 0;
+      border-radius: 12px; background: var(--fill); padding: 0.7rem 0.75rem;
+    }
+    .vendor-row.active { background: var(--leaf-soft); box-shadow: inset 0 0 0 1.5px var(--leaf); }
+    .vendor-row small { color: var(--muted); }
+    .status {
+      display: inline-block; border-radius: 999px; padding: 0.15rem 0.45rem;
+      font-size: 0.72rem; font-weight: 600; background: #e8f8ee; color: #1b7a3d;
+    }
+    .status.inactive { background: #ececef; color: #6e6e73; }
+    .maintenance-table input {
+      width: 100%; min-width: 4.7rem; border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem; background: var(--fill);
+    }
+    .maintenance-table .item-name { min-width: 11rem; }
+    .maintenance-empty { color: var(--muted); padding: 2rem 0.5rem; text-align: center; }
+
+    /* Soften remaining farm-green accents in catalog forms */
+    [style*="var(--accent)"] { --accent: var(--leaf) !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <a class="brand" href="#">
+          <span class="mark">M</span>
+          <span>MarketTill</span>
+        </a>
+        <a class="back" href="#help" id="pitchLink">What it can do</a>
+      </div>
+      <div class="top-meta">
+        <label>
+          Operator
+          <select id="operator">
+            <option>Barb M</option>
+            <option>Heather D</option>
+            <option>Sandra G</option>
+            <option>Connie W</option>
+            <option>Karen C</option>
+            <option>Amy Ch</option>
+          </select>
+        </label>
+        <span class="pill">Txn #<span id="txnNum">181460</span></span>
+        <span class="pill" id="clock"></span>
+        <button class="btn btn-ghost" type="button" id="lockManagerBtn" style="display:none;padding:0.35rem 0.65rem;font-size:0.8rem">Lock</button>
+      </div>
+      <nav class="nav" aria-label="Register modes">
+        <button type="button" class="active" data-view="sell">Sell</button>
+        <button type="button" data-view="catalog" data-requires-manager="true">Catalog</button>
+        <button type="button" data-view="history" data-requires-manager="true">History</button>
+        <button type="button" data-view="eod">End of day</button>
+        <button type="button" data-view="help">What it can do</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- SELL -->
+      <section id="view-sell" class="view active">
+        <div class="sell-grid">
+          <div class="panel">
+            <div class="panel-h"><h2>Current sale</h2><span style="color:var(--muted);font-size:0.85rem">Add lines, then Finish Sale</span></div>
+            <div class="panel-b">
+              <div class="search-wrap">
+                <div class="search-row">
+                  <select id="vendorFilter" aria-label="Vendor filter"></select>
+                  <input id="search" type="search" placeholder="Search name or code (honey, eggs, HG001)…" autocomplete="off" />
+                  <button class="btn btn-primary" type="button" id="addBtn">Add</button>
+                </div>
+                <div class="results" id="results" role="listbox"></div>
+              </div>
+              <div id="cart"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h"><h2>Checkout</h2></div>
+            <div class="panel-b">
+              <div class="totals">
+                <div class="row"><span>Lines</span><strong id="lineCount">0</strong></div>
+                <div class="row"><span>Units</span><strong id="unitCount">0</strong></div>
+                <div class="row"><span>Gift applied</span><strong id="giftApplied">$0.00</strong></div>
+                <div class="row grand"><span>Due</span><span id="dueTotal">$0.00</span></div>
+              </div>
+              <div class="stack">
+                <button class="btn btn-primary btn-lg btn-block" type="button" id="finishBtn">Finish Sale</button>
+                <button class="btn btn-secondary btn-block" type="button" id="giftBtn">Apply gift certificate</button>
+                <button class="btn btn-secondary btn-block" type="button" id="drawerBtn">Open cash drawer</button>
+                <div class="tools">
+                  <button class="btn btn-ghost" type="button" id="clearBtn">Clear cart</button>
+                  <button class="btn btn-ghost" type="button" id="refundModeBtn">Add refund line</button>
+                </div>
+              </div>
+              <div class="session">
+                <div><strong id="sessSales">0</strong><span>Sales today</span></div>
+                <div><strong id="sessTotal">$0.00</strong><span>Session total</span></div>
+                <div><strong id="sessCash">$0.00</strong><span>Cash</span></div>
+                <div><strong id="sessDebit">$0.00</strong><span>Debit</span></div>
+              </div>
+              <button class="btn btn-secondary btn-block" type="button" id="recentReceiptsBtn" style="margin-top:0.75rem">Recent receipts</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATALOG MAINTENANCE -->
+      <section id="view-catalog" class="view">
+        <div class="howto">
+          <strong>Vendor &amp; item maintenance</strong>
+          Manager area (password required). Keep the register catalog current without exposing these controls to till staff.
+        </div>
+        <div class="maintenance-grid">
+          <div class="panel">
+            <div class="panel-h">
+              <h2>Vendors</h2>
+              <button class="btn btn-primary" type="button" id="addVendorBtn" style="padding:0.4rem 0.7rem;font-size:0.85rem">Add vendor</button>
+            </div>
+            <div class="panel-b">
+              <div id="addVendorForm" style="display:none;background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:0.75rem">
+                <div style="font-weight:600;margin-bottom:0.5rem;font-size:0.95rem">New vendor</div>
+                <div style="display:flex;gap:0.5rem;align-items:end">
+                  <div style="flex:1">
+                    <label style="font-size:0.78rem;color:var(--muted)">Vendor name</label>
+                    <input id="newVendorName" type="text" placeholder="e.g. Sunny Acres Farm" style="width:100%;padding:0.55rem 0.65rem;border:1px solid var(--line);border-radius:10px;font-size:0.9rem;background:#fff" />
+                  </div>
+                  <button class="btn btn-primary" type="button" id="addVendorSaveBtn" style="padding:0.45rem 1rem;font-size:0.85rem">Add</button>
+                  <button class="btn btn-secondary" type="button" id="addVendorCancelBtn" style="padding:0.45rem 0.7rem;font-size:0.85rem">Cancel</button>
+                </div>
+                <div id="addVendorError" style="color:var(--danger);font-size:0.82rem;margin-top:0.4rem;display:none"></div>
+              </div>
+              <div class="list-toolbar">
+                <input id="vendorSearch" type="search" placeholder="Find a vendor…" />
+              </div>
+              <div class="vendor-list" id="vendorList" style="margin-top:0.75rem"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h">
+              <div>
+                <h2 id="catalogVendorTitle">Select a vendor</h2>
+                <span id="catalogVendorMeta" style="color:var(--muted);font-size:0.82rem"></span>
+              </div>
+              <button class="btn btn-primary" type="button" id="addItemBtn" style="padding:0.4rem 0.7rem;font-size:0.85rem" disabled>+ Add item</button>
+            </div>
+            <div class="panel-b">
+              <!-- Inline add-item form (hidden by default) -->
+              <div id="addItemForm" style="display:none;background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem">
+                <div style="font-weight:600;margin-bottom:0.75rem;font-size:0.95rem">New item for <span id="addItemVendorLabel"></span></div>
+                <div style="display:grid;grid-template-columns:1fr 6rem 6rem;gap:0.5rem;align-items:end">
+                  <div>
+                    <label style="font-size:0.78rem;color:var(--muted)">Item name</label>
+                    <input id="newItemName" type="text" placeholder="e.g. Strawberry Jam" style="width:100%;padding:0.55rem 0.65rem;border:1px solid var(--line);border-radius:10px;font-size:0.9rem;background:#fff" />
+                  </div>
+                  <div>
+                    <label style="font-size:0.78rem;color:var(--muted)">Code / SKU</label>
+                    <input id="newItemCode" type="text" placeholder="e.g. SJ01" style="width:100%;padding:0.55rem 0.65rem;border:1px solid var(--line);border-radius:10px;font-size:0.9rem;text-transform:uppercase;background:#fff" />
+                  </div>
+                  <div>
+                    <label style="font-size:0.78rem;color:var(--muted)">Price ($)</label>
+                    <input id="newItemPrice" type="number" min="0" step="0.01" value="0.00" style="width:100%;padding:0.55rem 0.65rem;border:1px solid var(--line);border-radius:10px;font-size:0.9rem;background:#fff" />
+                  </div>
+                </div>
+                <div id="addItemError" style="color:var(--danger);font-size:0.82rem;margin-top:0.4rem;display:none"></div>
+                <div style="display:flex;gap:0.5rem;margin-top:0.75rem">
+                  <button class="btn btn-primary" type="button" id="addItemSaveBtn" style="padding:0.4rem 1rem;font-size:0.85rem">Add to catalog</button>
+                  <button class="btn btn-secondary" type="button" id="addItemCancelBtn" style="padding:0.4rem 1rem;font-size:0.85rem">Cancel</button>
+                </div>
+              </div>
+              <div class="list-toolbar">
+                <input id="itemSearch" type="search" placeholder="Search this vendor's items or item codes…" disabled />
+                <button class="btn btn-secondary" type="button" id="saveCatalogBtn">Save changes</button>
+              </div>
+              <div id="itemMaintenance" style="margin-top:0.75rem"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="view-history" class="view">
+        <div class="sell-grid">
+          <div class="panel">
+            <div class="panel-h">
+              <h2>Transaction history</h2>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                <button class="btn btn-secondary" type="button" id="recentReceiptsHistoryBtn" style="padding:0.4rem 0.7rem;font-size:0.85rem">Recent receipts</button>
+                <button class="btn btn-secondary" type="button" id="reprintLookupBtn" style="padding:0.4rem 0.7rem;font-size:0.85rem">Reprint by #</button>
+              </div>
+            </div>
+            <div class="panel-b">
+              <p id="historyNote" style="margin:0 0 0.75rem;color:var(--muted);font-size:0.88rem"></p>
+              <div id="historyList"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h">
+              <h2>Vendor payouts</h2>
+              <button class="btn btn-secondary" type="button" id="exportBtn" style="padding:0.4rem 0.7rem;font-size:0.85rem">Export CSV</button>
+            </div>
+            <div class="panel-b">
+              <div id="vendorReport"></div>
+              <div class="totals" style="margin-top:1rem">
+                <div class="row"><span>Cash</span><strong id="repCash">$0.00</strong></div>
+                <div class="row"><span>Debit</span><strong id="repDebit">$0.00</strong></div>
+                <div class="row"><span>Gift redeemed</span><strong id="repGift">$0.00</strong></div>
+                <div class="row grand"><span>Gross</span><span id="repTotal">$0.00</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- END OF DAY -->
+      <section id="view-eod" class="view">
+        <div class="howto" id="eodBanner" style="margin-bottom:0.85rem">
+          <strong>Seeded from spreadsheet</strong>
+          End-of-day figures and bill counts are from FMarket.xlsm (Aug 8, 2026). History below shows a sample of that day’s sales.
+        </div>
+        <div class="eod-grid">
+          <div class="panel">
+            <div class="panel-h"><h2>Count the till</h2></div>
+            <div class="panel-b">
+              <div class="field">
+                <label for="startCash">Beginning cash in till</label>
+                <input id="startCash" type="number" min="0" step="0.01" value="150.00" />
+              </div>
+              <div id="denomList"></div>
+              <div class="field" style="margin-top:0.8rem">
+                <label for="rolledCoins">Rolled coins ($)</label>
+                <input id="rolledCoins" type="number" min="0" step="0.01" value="0" />
+              </div>
+              <div class="field">
+                <label for="paidOut">Cash paid out (vendors, etc.)</label>
+                <input id="paidOut" type="number" min="0" step="0.01" value="0" />
+              </div>
+              <button class="btn btn-primary btn-block" type="button" id="eodCalcBtn" style="margin-top:0.5rem">Calculate variance</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>End-of-day summary</h2></div>
+            <div class="panel-b">
+              <div class="totals" id="eodSummary">
+                <div class="row"><span>CN$ cash (day)</span><strong id="eodDayCash">$0.00</strong></div>
+                <div class="row"><span>CN$ debit (day)</span><strong id="eodDebit">$0.00</strong></div>
+                <div class="row"><span>Expected cash in till</span><strong id="eodExpected">$0.00</strong></div>
+                <div class="row"><span>Counted cash</span><strong id="eodCounted">$0.00</strong></div>
+                <div class="row"><span>Variance</span><strong id="eodVar">$0.00</strong></div>
+                <div class="row grand"><span>Day sales total</span><span id="eodSales">$0.00</span></div>
+              </div>
+              <button class="btn btn-amber btn-block" type="button" id="eodPrintBtn">Print end-of-day receipt</button>
+              <p style="margin:0.8rem 0 0;color:var(--muted);font-size:0.88rem" id="eodNote">
+                Mirrors the Excel end-of-day flow: expected till vs counted bills/coins.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HELP -->
+      <section id="view-help" class="view">
+        <div class="help-grid">
+          <article class="help-card">
+            <h3>Ring a sale</h3>
+            <ul>
+              <li>Search by item name or SKU code</li>
+              <li>Filter by vendor</li>
+              <li>Change quantity with + / −</li>
+              <li>Finish with Cash or Debit (card machine stays separate)</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>Price tools</h3>
+            <ul>
+              <li>Type a new price on any line (override list price)</li>
+              <li>Click <em>FREE</em> to zero a line (comp / giveaway)</li>
+              <li>Overrides stay on that sale only</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>Refunds</h3>
+            <ul>
+              <li>Use <em>Add refund line</em>, pick the item, set qty returned</li>
+              <li>Negative lines reduce the total (or create a cash-out refund)</li>
+              <li>Finish sale with $0 cash received for a pure refund</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>Gift certificates</h3>
+            <ul>
+              <li>Sample codes: <strong>GC302</strong> ($15), <strong>GC304</strong> ($25), <strong>GC306</strong> ($30 left $9)</li>
+              <li>Apply before Finish Sale — balance reduces amount due</li>
+              <li>Treated like cash against the purchase (same idea as Excel)</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>History &amp; payouts</h3>
+            <ul>
+              <li>Password-protected (manager only) — same lock as Catalog</li>
+              <li>Every completed sale lands in History</li>
+              <li>Click a sale to expand line details</li>
+              <li>Recent receipts / Reprint by # for the last 10 sales</li>
+              <li>Vendor report totals what each vendor is owed</li>
+              <li>Export CSV for a meeting handout</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>Manager lock</h3>
+            <ul>
+              <li>Catalog and History need the manager password</li>
+              <li>Demo password: 1967</li>
+              <li>Use Lock manager in the header when done</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>End of day</h3>
+            <ul>
+              <li>Enter starting float and bill/coin counts</li>
+              <li>Compare expected vs counted cash</li>
+              <li>Print a day summary (on-screen preview in this demo)</li>
+            </ul>
+          </article>
+        </div>
+        <p style="margin:1rem 0 0;color:var(--muted);font-size:0.9rem">
+          This is a concept demo for management — not connected to the live Excel file or receipt printer. You can email this HTML file as-is.
+          <button class="btn btn-ghost" type="button" id="resetAllBtn" style="margin-left:0.5rem">Reset all demo data</button>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pay modal -->
+  <div class="modal-bg" id="payModal">
+    <div class="modal">
+      <h3>Finish sale</h3>
+      <p>Amount due: <strong id="payDue">$0.00</strong></p>
+      <div class="pay-toggle" id="payToggle">
+        <button type="button" class="active" data-pay="cash">Cash</button>
+        <button type="button" data-pay="debit">Debit</button>
+        <button type="button" data-pay="split">Split</button>
+      </div>
+      <div class="field" id="cashField">
+        <label for="cashIn">Cash received</label>
+        <input id="cashIn" type="number" min="0" step="0.01" />
+        <div class="cash-quick">
+          <button type="button" data-cash="exact">Exact</button>
+          <button type="button" data-cash="20">$20</button>
+          <button type="button" data-cash="50">$50</button>
+          <button type="button" data-cash="100">$100</button>
+        </div>
+      </div>
+      <div class="field" id="debitField" style="display:none">
+        <label for="debitAmt">Debit amount</label>
+        <input id="debitAmt" type="number" min="0" step="0.01" />
+      </div>
+      <div class="field" id="changeField">
+        <label>Change due</label>
+        <input id="changeDue" type="text" readonly value="$0.00" />
+      </div>
+      <div class="stack">
+        <button class="btn btn-amber btn-lg btn-block" type="button" id="confirmPay">Complete sale</button>
+        <button class="btn btn-ghost btn-block" type="button" id="cancelPay">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gift modal -->
+  <div class="modal-bg" id="giftModal">
+    <div class="modal">
+      <h3>Gift certificate</h3>
+      <p>Enter a sample code. Remaining balance applies to this sale.</p>
+      <div class="field">
+        <label for="giftCode">Gift code</label>
+        <input id="giftCode" placeholder="e.g. GC304" />
+      </div>
+      <div class="stack">
+        <button class="btn btn-primary btn-block" type="button" id="applyGift">Apply</button>
+        <button class="btn btn-ghost btn-block" type="button" id="clearGift">Remove gift</button>
+        <button class="btn btn-ghost btn-block" type="button" id="cancelGift">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt modal -->
+  <div class="modal-bg" id="receiptModal">
+    <div class="modal wide">
+      <h3>Receipt</h3>
+      <p>Print preview (demo). Cash sales would also open the drawer.</p>
+      <div class="receipt" id="receiptBody"></div>
+      <div class="stack" style="margin-top:0.9rem">
+        <button class="btn btn-primary btn-block" type="button" id="nextSale">Next sale</button>
+        <button class="btn btn-ghost btn-block" type="button" id="closeReceipt">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent / reprint receipts -->
+  <div class="modal-bg" id="lookupModal">
+    <div class="modal wide">
+      <h3>Reprint a receipt</h3>
+      <p>Pick one of the last 10 sales, or look up an older transaction by number.</p>
+      <div id="recentReceiptList" style="max-height:280px;overflow:auto;margin-bottom:0.9rem"></div>
+      <div class="field">
+        <label for="lookupTxn">Or enter transaction number</label>
+        <input id="lookupTxn" type="number" placeholder="181460" />
+      </div>
+      <div class="stack">
+        <button class="btn btn-primary btn-block" type="button" id="doLookup">Find &amp; show</button>
+        <button class="btn btn-ghost btn-block" type="button" id="cancelLookup">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manager password gate (Catalog / History) -->
+  <div class="modal-bg" id="managerModal">
+    <div class="modal">
+      <h3>Manager access</h3>
+      <p>Catalog and History are locked for till staff. Enter the manager password to continue.</p>
+      <div class="field">
+        <label for="managerPassword">Password</label>
+        <input id="managerPassword" type="password" autocomplete="current-password" />
+      </div>
+      <div id="managerPasswordError" style="display:none;color:var(--danger);font-size:0.85rem;margin:-0.35rem 0 0.75rem;font-weight:600"></div>
+      <div class="stack">
+        <button class="btn btn-primary btn-block" type="button" id="managerUnlockBtn">Unlock</button>
+        <button class="btn btn-ghost btn-block" type="button" id="managerCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const CATALOG = [
+      { vendor: "Willow_Wild", name: "Socks", code: "WW6", price: 6 },
+      { vendor: "Willow_Wild", name: "Mittens", code: "WW12", price: 12 },
+      { vendor: "Willow_Wild", name: "Hat", code: "WW20", price: 20 },
+      { vendor: "Homegrown", name: "Sourdough loaf - whole", code: "HG001", price: 10 },
+      { vendor: "Homegrown", name: "Sourdough loaf - half", code: "HG002", price: 6 },
+      { vendor: "Homegrown", name: "Chicken eggs - doz", code: "HG009", price: 7 },
+      { vendor: "Homegrown", name: "Whipped tallow cream", code: "HG008", price: 18 },
+      { vendor: "Whalen_Apiaries", name: "Honey $9", code: "WAH9", price: 9 },
+      { vendor: "Whalen_Apiaries", name: "Honey $18", code: "WAH18", price: 18 },
+      { vendor: "Whalen_Apiaries", name: "Candles $10", code: "WAC10", price: 10 },
+      { vendor: "Whalen_Apiaries", name: "Bee Pollen", code: "WABP", price: 15 },
+      { vendor: "Cedar_Springs", name: "Oatmeal - 910g", code: "CS026", price: 8.55 },
+      { vendor: "Cedar_Springs", name: "Navy Beans - 910g", code: "CS012", price: 6.75 },
+      { vendor: "Cedar_Springs", name: "Apple Cider Vinegar", code: "CS005", price: 7.95 },
+      { vendor: "Rich_Wine", name: "River Mist", code: "RW1", price: 15 },
+      { vendor: "Rich_Wine", name: "Serenity", code: "RW2", price: 16 },
+      { vendor: "Amy_Chomyn", name: "Cheesecake-$5", code: "AC5", price: 5 },
+      { vendor: "Amy_Chomyn", name: "Bath Bomb Sm", code: "ACB1", price: 4 },
+      { vendor: "Back_Acre", name: "Carrots", code: "BAC4", price: 4.25 },
+      { vendor: "Back_Acre", name: "Salad Mix", code: "BASM", price: 6 },
+      { vendor: "Old_Stone", name: "Head Lettuce", code: "OS3", price: 3.5 },
+      { vendor: "Radicle_Root", name: "Tea Blends", code: "RRH1", price: 8 },
+      { vendor: "Maple_Ridge", name: "Day Cream", code: "MR3", price: 15 },
+      { vendor: "Hammer", name: "Bracelet-Mystery", code: "HTC002", price: 16 },
+      { vendor: "Market", name: "Bags-Biodegradable", code: "BAGS", price: 0.35 },
+      { vendor: "Market", name: "Pop", code: "POP", price: 2 }
+    ];
+
+    const GIFT_SEED = {
+      GC302: { amount: 15, left: 15 },
+      GC304: { amount: 25, left: 25 },
+      GC306: { amount: 30, left: 9 }
+    };
+
+    const DENOMS = [
+      { id: "b100", label: "$100 bills", value: 100 },
+      { id: "b50", label: "$50 bills", value: 50 },
+      { id: "b20", label: "$20 bills", value: 20 },
+      { id: "b10", label: "$10 bills", value: 10 },
+      { id: "b5", label: "$5 bills", value: 5 },
+      { id: "toonie", label: "Toonies", value: 2 },
+      { id: "loonie", label: "Loonies", value: 1 },
+      { id: "quarter", label: "Quarters", value: 0.25 },
+      { id: "dime", label: "Dimes", value: 0.1 },
+      { id: "nickel", label: "Nickels", value: 0.05 }
+    ];
+
+    const SEED_SALES = [{"giftUsed":0,"id":181458,"time":"Aug 8, 3:59 PM","dateIso":"2026-08-08","subtotal":4.5,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":4.5,"total":4.5,"lines":[{"vendor":"EastCoast","name":"Other","code":"ECZZZ","qty":3,"listPrice":0,"isFree":false,"price":1},{"vendor":"EastCoast","name":"Pop","code":"EC5","qty":1,"listPrice":1.5,"isFree":false,"price":1.5}],"giftCode":null},{"giftUsed":0,"id":181457,"time":"Aug 8, 3:56 PM","dateIso":"2026-08-08","subtotal":5,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":5,"total":5,"lines":[{"vendor":"Layercraft","name":"JK5","code":"JK5","qty":1,"listPrice":5,"isFree":false,"price":5}],"giftCode":null},{"giftUsed":0,"id":181456,"time":"Aug 8, 3:51 PM","dateIso":"2026-08-08","subtotal":9,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":9,"total":9,"lines":[{"vendor":"Nicoline_Graham","name":"Other","code":"BBZZZ","qty":1,"listPrice":0,"isFree":false,"price":4},{"vendor":"Sandra_G","name":"Surprise bag","code":"SGSB","qty":1,"listPrice":5,"isFree":false,"price":5}],"giftCode":null},{"giftUsed":0,"id":181455,"time":"Aug 8, 3:46 PM","dateIso":"2026-08-08","subtotal":6,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":6,"total":6,"lines":[{"vendor":"Diane","name":"Cookies","code":"DCOOK","qty":1,"listPrice":0,"isFree":false,"price":6}],"giftCode":null},{"giftUsed":0,"id":181454,"time":"Aug 8, 3:42 PM","dateIso":"2026-08-08","subtotal":9.5,"operator":"Barb M","change":0,"method":"cash","cash":9.5,"tendered":9.5,"debit":0,"total":9.5,"lines":[{"vendor":"Tyson","name":"Beans - 2lb","code":"TCB2","qty":1,"listPrice":9.5,"isFree":false,"price":9.5}],"giftCode":null},{"giftUsed":0,"id":181453,"time":"Aug 8, 3:38 PM","dateIso":"2026-08-08","subtotal":18,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":18,"total":18,"lines":[{"vendor":"Whalen_Apiaries","name":"Honey $18","code":"WAH18","qty":1,"listPrice":18,"isFree":false,"price":18}],"giftCode":null},{"giftUsed":0,"id":181452,"time":"Aug 8, 3:35 PM","dateIso":"2026-08-08","subtotal":6.25,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":6.25,"total":6.25,"lines":[{"vendor":"Culberson","name":"Candies","code":"MCMJ","qty":1,"listPrice":6.25,"isFree":false,"price":6.25}],"giftCode":null},{"giftUsed":0,"id":181451,"time":"Aug 8, 3:32 PM","dateIso":"2026-08-08","subtotal":9.5,"operator":"Barb M","change":0,"method":"cash","cash":9.5,"tendered":9.5,"debit":0,"total":9.5,"lines":[{"vendor":"Tyson","name":"Beans - 2lb","code":"TCB2","qty":1,"listPrice":9.5,"isFree":false,"price":9.5}],"giftCode":null},{"giftUsed":0,"id":181450,"time":"Aug 8, 3:17 PM","dateIso":"2026-08-08","subtotal":187,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":187,"total":187,"lines":[{"vendor":"Renee","name":"Perfume","code":"RS12","qty":2,"listPrice":0,"isFree":false,"price":16},{"vendor":"Tami_Palmer","name":"Dog Treats $4","code":"TP4","qty":1,"listPrice":4,"isFree":false,"price":4},{"vendor":"Connie_Wilkinson","name":"Other","code":"CMZZZ","qty":2,"listPrice":0,"isFree":false,"price":29.5},{"vendor":"Traveling","name":"Butter Tarts pkg of 6","code":"TN10C","qty":1,"listPrice":10,"isFree":false,"price":10},{"vendor":"Kathleen","name":"KS4","code":"KS4","qty":2,"listPrice":4,"isFree":false,"price":4},{"vendor":"Connie_Wilkinson","name":"Other","code":"CMZZZ","qty":2,"listPrice":0,"isFree":false,"price":19},{"vendor":"Herman","name":"Salmon Flies-$4.50","code":"HS450","qty":8,"listPrice":4.5,"isFree":false,"price":4.5}],"giftCode":null},{"giftUsed":0,"id":181449,"time":"Aug 8, 3:13 PM","dateIso":"2026-08-08","subtotal":69.95,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":69.95,"total":69.95,"lines":[{"vendor":"Culberson","name":"Candies","code":"MCMJ","qty":2,"listPrice":6.25,"isFree":false,"price":6.25},{"vendor":"Hayward","name":"Garlic","code":"LG1","qty":10,"listPrice":0,"isFree":false,"price":1.75},{"vendor":"Diane","name":"Cookies","code":"DCOOK","qty":1,"listPrice":0,"isFree":false,"price":6},{"vendor":"Diane","name":"Pickles","code":"DCP","qty":1,"listPrice":0,"isFree":false,"price":8.5},{"vendor":"Whalen_Apiaries","name":"Honey $18","code":"WAH18","qty":1,"listPrice":18,"isFree":false,"price":18},{"vendor":"Cedar_Springs","name":"Sea Salt - Fine Grey - 500g","code":"CS038","qty":1,"listPrice":7.45,"isFree":false,"price":7.45}],"giftCode":null},{"giftUsed":0,"id":181448,"time":"Aug 8, 3:07 PM","dateIso":"2026-08-08","subtotal":23.75,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":23.75,"total":23.75,"lines":[{"vendor":"Culberson","name":"Candies","code":"MCMJ","qty":1,"listPrice":6.25,"isFree":false,"price":6.25},{"vendor":"Heritage","name":"HH1","code":"HH1","qty":1,"listPrice":3.5,"isFree":false,"price":3.5},{"vendor":"Renee","name":"Soap","code":"RS1","qty":2,"listPrice":7,"isFree":false,"price":7}],"giftCode":null},{"giftUsed":0,"id":181447,"time":"Aug 8, 2:53 PM","dateIso":"2026-08-08","subtotal":22,"operator":"Barb M","change":0,"method":"cash","cash":22,"tendered":22,"debit":0,"total":22,"lines":[{"vendor":"EastCoast","name":"Fudge","code":"EC1","qty":2,"listPrice":3.5,"isFree":false,"price":3.5},{"vendor":"Heritage","name":"HH1","code":"HH1","qty":2,"listPrice":3.5,"isFree":false,"price":3.5},{"vendor":"Kathleen","name":"KS8","code":"KS8","qty":1,"listPrice":8,"isFree":false,"price":8}],"giftCode":null},{"giftUsed":0,"id":181446,"time":"Aug 8, 2:52 PM","dateIso":"2026-08-08","subtotal":63.2,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":63.2,"total":63.2,"lines":[{"vendor":"Becaguimec","name":"Beef-Ground","code":"BF27","qty":1,"listPrice":8,"isFree":false,"price":24.85},{"vendor":"Culberson","name":"Candies","code":"MCMJ","qty":1,"listPrice":6.25,"isFree":false,"price":6.25},{"vendor":"Whalen_Apiaries","name":"Honey $18","code":"WAH18","qty":1,"listPrice":18,"isFree":false,"price":18},{"vendor":"Homegrown","name":"Sourdough loaf - whole","code":"HG001","qty":1,"listPrice":10,"isFree":false,"price":10},{"vendor":"Market","name":"Bags","code":"FM10","qty":1,"listPrice":0.1,"isFree":false,"price":0.1},{"vendor":"EastCoast","name":"Lip Balm","code":"EC69","qty":1,"listPrice":4,"isFree":false,"price":4}],"giftCode":null},{"giftUsed":0,"id":181445,"time":"Aug 8, 2:50 PM","dateIso":"2026-08-08","subtotal":17,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":17,"total":17,"lines":[{"vendor":"Jane","name":"Sewing","code":"JFSEW","qty":2,"listPrice":0,"isFree":false,"price":5},{"vendor":"Heather","name":"Mug Rug","code":"HDMR","qty":1,"listPrice":7,"isFree":false,"price":7}],"giftCode":null},{"giftUsed":0,"id":181444,"time":"Aug 8, 2:45 PM","dateIso":"2026-08-08","subtotal":11.8,"operator":"Barb M","change":0,"method":"cash","cash":11.8,"tendered":11.8,"debit":0,"total":11.8,"lines":[{"vendor":"Livingstone","name":"Honey Comb -10.95","code":"LH109","qty":1,"listPrice":10.95,"isFree":false,"price":10.95},{"vendor":"Roy_Other","name":"Other","code":"Other","qty":1,"listPrice":0,"isFree":false,"price":0.85}],"giftCode":null},{"giftUsed":0,"id":181443,"time":"Aug 8, 2:43 PM","dateIso":"2026-08-08","subtotal":23.95,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":23.95,"total":23.95,"lines":[{"vendor":"Livingstone","name":"Honey Comb - 19.95","code":"LH199","qty":1,"listPrice":19.95,"isFree":false,"price":19.95},{"vendor":"Nicoline_Graham","name":"Other","code":"BBZZZ","qty":1,"listPrice":0,"isFree":false,"price":4}],"giftCode":null},{"giftUsed":0,"id":181442,"time":"Aug 8, 2:41 PM","dateIso":"2026-08-08","subtotal":47.5,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":47.5,"total":47.5,"lines":[{"vendor":"Tyson","name":"Beans - 5lb","code":"TCB5","qty":1,"listPrice":22.5,"isFree":false,"price":22.5},{"vendor":"Homegrown","name":"Other","code":"HGZZZ","qty":1,"listPrice":0,"isFree":false,"price":7},{"vendor":"Whalen_Apiaries","name":"Honey $18","code":"WAH18","qty":1,"listPrice":18,"isFree":false,"price":18}],"giftCode":null},{"giftUsed":0,"id":181441,"time":"Aug 8, 2:37 PM","dateIso":"2026-08-08","subtotal":15,"operator":"Barb M","change":0,"method":"debit","cash":0,"tendered":0,"debit":15,"total":15,"lines":[{"vendor":"Gemma_Razon","name":"Plants $15","code":"GZ15","qty":1,"listPrice":15,"isFree":false,"price":15}],"giftCode":null}];
+
+const SEED_EOD = {
+  label: "From FMarket.xlsm · Aug 8, 2026 (operator Barb M)",
+  startCash: 545.85,
+  paidOut: 0,
+  dayCash: 663.55,
+  dayDebit: 1885.11,
+  dayTotal: 2548.66,
+  rolledCoins: 67,
+  denoms: { b100: 0, b50: 1, b20: 28, b10: 33, b5: 37, toonie: 1, loonie: 11, quarter: 4, dime: 26, nickel: 16 }
+};
+
+    const KEY = "markettill-desktop-v1";
+    const MANAGER_UNLOCK_KEY = "markettill-manager-unlocked";
+    // Demo password — replace with real auth before public web hosting
+    const MANAGER_PASSWORD = "1967";
+    const MANAGER_VIEWS = new Set(["catalog", "history"]);
+    const store = (window.markettillDesktop && window.markettillDesktop.isDesktop)
+      ? localStorage
+      : sessionStorage;
+    let pendingManagerView = null;
+
+    function isManagerUnlocked() {
+      return sessionStorage.getItem(MANAGER_UNLOCK_KEY) === "1";
+    }
+
+    function setManagerUnlocked(on) {
+      if (on) sessionStorage.setItem(MANAGER_UNLOCK_KEY, "1");
+      else sessionStorage.removeItem(MANAGER_UNLOCK_KEY);
+      const lockBtn = document.getElementById("lockManagerBtn");
+      if (lockBtn) lockBtn.style.display = on ? "" : "none";
+    }
+
+    function openManagerGate(view) {
+      pendingManagerView = view;
+      const err = document.getElementById("managerPasswordError");
+      const input = document.getElementById("managerPassword");
+      err.style.display = "none";
+      err.textContent = "";
+      input.value = "";
+      document.getElementById("managerModal").classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeManagerGate() {
+      pendingManagerView = null;
+      document.getElementById("managerModal").classList.remove("open");
+      document.getElementById("managerPassword").value = "";
+    }
+
+    function activateView(view) {
+      document.querySelectorAll(".nav button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      if (view === "history") {
+        renderHistory();
+        renderVendorReport();
+      }
+      if (view === "catalog") renderVendorMaintenance();
+      if (view === "eod") calcEod();
+      if (location.hash !== "#" + view) {
+        try { history.replaceState(null, "", "#" + view); } catch (_) {}
+      }
+    }
+
+    function requestView(view) {
+      if (MANAGER_VIEWS.has(view) && !isManagerUnlocked()) {
+        openManagerGate(view);
+        return;
+      }
+      activateView(view);
+    }
+    let cart = [];
+    let sales = [];
+    let gifts = structuredClone(GIFT_SEED);
+    let catalog = CATALOG.map((item) => ({ ...item, active: true }));
+    let vendorSettings = {};
+    let selectedVendor = "";
+    let txn = 181460;
+    let payMethod = "cash";
+    let appliedGift = null; // { code, used }
+    let refundMode = false;
+    let activeIdx = -1;
+    let spreadsheetEod = true; // use full-day totals from Excel seed for EOD
+
+    const money = (n) => "$" + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const lineTotal = (l) => round2(l.price * l.qty);
+    const cartSubtotal = () => round2(cart.reduce((s, l) => s + lineTotal(l), 0));
+    const giftUsed = () => (appliedGift ? appliedGift.used : 0);
+    const amountDue = () => round2(Math.max(0, cartSubtotal() - giftUsed()));
+    const displayVendor = (vendor) => vendor.replaceAll("_", " ");
+    const getVendors = () => [...new Set([...catalog.map((item) => item.vendor), ...Object.keys(vendorSettings)])].sort();
+    const vendorIsActive = (vendor) => vendorSettings[vendor]?.active !== false;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function applySeedData() {
+      // Oldest-first so History reverse shows newest on top (same as live sales)
+      sales = SEED_SALES.map((s) => JSON.parse(JSON.stringify(s))).reverse();
+      txn = Math.max(...SEED_SALES.map((s) => s.id)) + 1;
+      gifts = structuredClone(GIFT_SEED);
+      catalog = CATALOG.map((item) => ({ ...item, active: true }));
+      vendorSettings = {};
+      selectedVendor = "";
+      spreadsheetEod = true;
+      applyEodSeedFields();
+      save();
+    }
+
+    function applyEodSeedFields() {
+      document.getElementById("startCash").value = SEED_EOD.startCash.toFixed(2);
+      document.getElementById("paidOut").value = Number(SEED_EOD.paidOut || 0).toFixed(2);
+      document.getElementById("rolledCoins").value = Number(SEED_EOD.rolledCoins || 0).toFixed(2);
+      DENOMS.forEach((d) => {
+        const input = document.querySelector(`[data-denom="${d.id}"]`);
+        if (input) input.value = String(SEED_EOD.denoms[d.id] || 0);
+      });
+      const note = document.getElementById("eodNote");
+      if (note) note.textContent = SEED_EOD.label + " · Beginning cash + day cash − paid out should match counted till.";
+      const banner = document.getElementById("eodBanner");
+      if (banner) banner.style.display = spreadsheetEod ? "" : "none";
+    }
+
+    function load() {
+      try {
+        const raw = store.getItem(KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          sales = d.sales || [];
+          txn = d.txn || 181460;
+          gifts = d.gifts || structuredClone(GIFT_SEED);
+          catalog = d.catalog || CATALOG.map((item) => ({ ...item, active: true }));
+          vendorSettings = d.vendorSettings || {};
+          spreadsheetEod = d.spreadsheetEod !== false;
+          if (sales.length) return;
+        }
+      } catch (_) {}
+      applySeedData();
+    }
+    function save() {
+      store.setItem(KEY, JSON.stringify({ sales, txn, gifts, catalog, vendorSettings, spreadsheetEod }));
+    }
+
+    function sessionTotals() {
+      let cash = 0, debit = 0, gift = 0;
+      for (const s of sales) {
+        cash += s.cash || 0;
+        debit += s.debit || 0;
+        gift += s.giftUsed || 0;
+      }
+      return { count: sales.length, cash: round2(cash), debit: round2(debit), gift: round2(gift), total: round2(cash + debit + gift) };
+    }
+
+    function filtered(q) {
+      const query = (q || "").trim().toLowerCase();
+      const vendor = document.getElementById("vendorFilter").value;
+      return catalog.filter((i) => {
+        if (!i.active || !vendorIsActive(i.vendor)) return false;
+        if (vendor && i.vendor !== vendor) return false;
+        if (!query) return true;
+        return (
+          i.code.toLowerCase().includes(query) ||
+          i.name.toLowerCase().includes(query) ||
+          i.vendor.toLowerCase().replaceAll("_", " ").includes(query)
+        );
+      });
+    }
+
+    function renderVendorFilter() {
+      document.getElementById("vendorFilter").innerHTML =
+        `<option value="">All vendors</option>` +
+        getVendors().filter(vendorIsActive).map((v) => `<option value="${v}">${displayVendor(v)}</option>`).join("");
+    }
+
+    function renderResults(q, force) {
+      const box = document.getElementById("results");
+      const list = filtered(q).slice(0, 12);
+      const vendor = document.getElementById("vendorFilter").value;
+      if (!force && !(q || "").trim() && !vendor) {
+        box.classList.remove("open");
+        box.innerHTML = "";
+        activeIdx = -1;
+        return;
+      }
+      if (!list.length) {
+        box.innerHTML = `<button type="button" disabled>No items found</button>`;
+        box.classList.add("open");
+        return;
+      }
+      box.innerHTML = list.map((i, idx) => `
+        <button type="button" data-code="${i.code}" class="${idx === activeIdx ? "active" : ""}">
+          <span><strong>${i.name}</strong><div class="meta">${i.vendor.replaceAll("_", " ")} · ${i.code}</div></span>
+          <strong>${money(i.price)}</strong>
+        </button>`).join("");
+      box.classList.add("open");
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cart");
+      if (!cart.length) {
+        box.innerHTML = `<div class="empty">${refundMode ? "Refund mode on — search an item to return." : "Cart empty — search for an item to add."}</div>`;
+      } else {
+        box.innerHTML = `<table>
+          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+          <tbody>
+          ${cart.map((l, idx) => {
+            const badges = [
+              l.isFree ? `<span class="badge free">Free</span>` : "",
+              l.qty < 0 ? `<span class="badge refund">Refund</span>` : "",
+              l.price !== l.listPrice && !l.isFree ? `<span class="badge">Override</span>` : ""
+            ].filter(Boolean).join(" ");
+            return `<tr>
+              <td>
+                <strong>${l.vendor.replaceAll("_", " ")}</strong><br>
+                <span style="color:var(--muted)">${l.name} (${l.code})</span>
+                ${badges ? `<div style="margin-top:0.25rem">${badges}</div>` : ""}
+              </td>
+              <td>
+                <div class="qty">
+                  <button type="button" data-dec="${idx}">−</button>
+                  <input type="number" value="${l.qty}" data-qty="${idx}" />
+                  <button type="button" data-inc="${idx}">+</button>
+                </div>
+              </td>
+              <td>
+                <input class="price-input" type="number" min="0" step="0.01" value="${l.price}" data-price="${idx}" ${l.isFree ? "disabled" : ""} />
+                <div style="margin-top:0.25rem">
+                  <button type="button" class="chip" style="padding:0.15rem 0.45rem" data-free="${idx}">${l.isFree ? "Undo FREE" : "FREE"}</button>
+                </div>
+              </td>
+              <td><strong>${money(lineTotal(l))}</strong></td>
+              <td><button type="button" class="btn btn-danger" style="padding:0.3rem 0.5rem" data-remove="${idx}">Remove</button></td>
+            </tr>`;
+          }).join("")}
+          </tbody></table>`;
+      }
+      document.getElementById("lineCount").textContent = String(cart.length);
+      document.getElementById("unitCount").textContent = String(cart.reduce((s, l) => s + Math.abs(l.qty), 0));
+      document.getElementById("giftApplied").textContent = money(giftUsed());
+      document.getElementById("dueTotal").textContent = money(amountDue());
+      document.getElementById("txnNum").textContent = String(txn);
+      document.getElementById("refundModeBtn").textContent = refundMode ? "Refund mode: ON" : "Add refund line";
+      renderSession();
+    }
+
+    function renderSession() {
+      const t = sessionTotals();
+      document.getElementById("sessSales").textContent = String(t.count);
+      document.getElementById("sessTotal").textContent = money(t.total);
+      document.getElementById("sessCash").textContent = money(t.cash);
+      document.getElementById("sessDebit").textContent = money(t.debit);
+      document.getElementById("repCash").textContent = money(t.cash);
+      document.getElementById("repDebit").textContent = money(t.debit);
+      document.getElementById("repGift").textContent = money(t.gift);
+      document.getElementById("repTotal").textContent = money(t.total);
+    }
+
+    function renderHistory() {
+      const note = document.getElementById("historyNote");
+      if (note) {
+        note.textContent = spreadsheetEod
+          ? `Showing ${sales.length} sample transactions from FMarket.xlsm (Aug 8, 2026 afternoon, Barb M). Click a sale to expand line details. Full day totals are on End of day.`
+          : `${sales.length} sale(s) in this session. Click a sale to expand line details.`;
+      }
+      const box = document.getElementById("historyList");
+      if (!sales.length) {
+        box.innerHTML = `<div class="empty">No completed sales yet.</div>`;
+        return;
+      }
+      box.innerHTML = [...sales].reverse().map((s) => {
+        const lineRows = (s.lines || []).map((l) => `
+          <tr>
+            <td>${displayVendor(l.vendor)}</td>
+            <td>${l.name}${l.isFree ? " (FREE)" : ""}${l.price !== l.listPrice && !l.isFree ? " *" : ""}</td>
+            <td>${l.code || ""}</td>
+            <td class="num">${l.qty}</td>
+            <td class="num">${money(l.price)}</td>
+            <td class="num">${money(lineTotal(l))}</td>
+          </tr>`).join("");
+        const payBits = [
+          s.cash ? `<span>Cash <strong>${money(s.cash)}</strong></span>` : "",
+          s.debit ? `<span>Debit <strong>${money(s.debit)}</strong></span>` : "",
+          s.giftUsed ? `<span>Gift ${s.giftCode || ""} <strong>${money(s.giftUsed)}</strong></span>` : "",
+          s.tendered ? `<span>Tendered <strong>${money(s.tendered)}</strong></span>` : "",
+          s.change ? `<span>Change <strong>${money(s.change)}</strong></span>` : ""
+        ].filter(Boolean).join("");
+        return `
+        <div class="hist-item" data-hist-id="${s.id}">
+          <div class="hist-summary">
+            <span class="hist-chevron" aria-hidden="true">›</span>
+            <div>
+              <strong>#${s.id}</strong> · ${money(s.total)} · ${(s.method || "").toUpperCase()}
+              <div style="color:var(--muted);font-size:0.85rem">${s.operator} · ${s.time} · ${s.lines.length} line(s)${s.giftCode ? ` · Gift ${s.giftCode}` : ""}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" data-receipt="${s.id}">Receipt</button>
+          </div>
+          <div class="hist-details">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendor</th>
+                  <th>Item</th>
+                  <th>Code</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Price</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>${lineRows || `<tr><td colspan="6" style="color:var(--muted)">No line items</td></tr>`}</tbody>
+            </table>
+            <div class="hist-pay">${payBits || `<span>Total <strong>${money(s.total)}</strong></span>`}</div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderVendorReport() {
+      const box = document.getElementById("vendorReport");
+      if (!sales.length) {
+        box.innerHTML = `<div class="empty">Vendor totals appear after you complete sales.</div>`;
+        return;
+      }
+      const by = {};
+      for (const s of sales) for (const l of s.lines) {
+        by[l.vendor] = round2((by[l.vendor] || 0) + lineTotal(l));
+      }
+      const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+      const max = Math.max(...rows.map((r) => Math.abs(r[1])), 1);
+      box.innerHTML = `<table>
+        <thead><tr><th>Vendor</th><th>Sales</th><th></th></tr></thead>
+        <tbody>${rows.map(([v, t]) => `
+          <tr>
+            <td>${v.replaceAll("_", " ")}</td>
+            <td>${money(t)}</td>
+            <td><div class="bar"><span style="width:${Math.max(6, (Math.abs(t) / max) * 100)}%"></span></div></td>
+          </tr>`).join("")}</tbody></table>`;
+    }
+
+    function renderVendorMaintenance() {
+      const vendorList = document.getElementById("vendorList");
+      const query = document.getElementById("vendorSearch").value.trim().toLowerCase();
+      const vendors = getVendors().filter((vendor) => displayVendor(vendor).toLowerCase().includes(query));
+
+      if (selectedVendor && !getVendors().includes(selectedVendor)) selectedVendor = "";
+      vendorList.innerHTML = vendors.length ? vendors.map((vendor) => {
+        const count = catalog.filter((item) => item.vendor === vendor && item.active).length;
+        const active = vendorIsActive(vendor);
+        return `<button type="button" class="vendor-row ${vendor === selectedVendor ? "active" : ""}" data-select-vendor="${vendor}">
+          <span><strong>${displayVendor(vendor)}</strong><br><small>${count} active item${count === 1 ? "" : "s"}</small></span>
+          <span class="status ${active ? "" : "inactive"}">${active ? "Active" : "Inactive"}</span>
+        </button>`;
+      }).join("") : `<div class="maintenance-empty">No vendors match that search.</div>`;
+
+      const title = document.getElementById("catalogVendorTitle");
+      const meta = document.getElementById("catalogVendorMeta");
+      const itemSearch = document.getElementById("itemSearch");
+      const addItem = document.getElementById("addItemBtn");
+      const box = document.getElementById("itemMaintenance");
+
+      if (!selectedVendor) {
+        title.textContent = "Select a vendor";
+        meta.textContent = "Choose a vendor on the left to maintain their items.";
+        itemSearch.disabled = true;
+        addItem.disabled = true;
+        box.innerHTML = `<div class="maintenance-empty">Select a vendor to view and edit its catalog.</div>`;
+        return;
+      }
+
+      const active = vendorIsActive(selectedVendor);
+      title.textContent = displayVendor(selectedVendor);
+      meta.innerHTML = `<button type="button" class="chip" style="padding:0.25rem 0.55rem" id="toggleVendorBtn">${active ? "Deactivate vendor" : "Reactivate vendor"}</button>`;
+      itemSearch.disabled = false;
+      addItem.disabled = false;
+
+      const itemQuery = itemSearch.value.trim().toLowerCase();
+      const items = catalog
+        .filter((item) => item.vendor === selectedVendor)
+        .filter((item) => !itemQuery || item.name.toLowerCase().includes(itemQuery) || item.code.toLowerCase().includes(itemQuery))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      box.innerHTML = items.length ? `<table class="maintenance-table">
+        <thead><tr><th>Item / code</th><th>Price</th><th>Status</th><th></th></tr></thead>
+        <tbody>${items.map((item) => `
+          <tr>
+            <td><input class="item-name" value="${item.name.replaceAll('"', "&quot;")}" data-item-name="${item.code}" /><br>
+              <input value="${item.code.replaceAll('"', "&quot;")}" data-item-code="${item.code}" style="margin-top:0.3rem" /></td>
+            <td><input type="number" min="0" step="0.01" value="${item.price}" data-item-price="${item.code}" /></td>
+            <td><span class="status ${item.active ? "" : "inactive"}">${item.active ? "Active" : "Inactive"}</span></td>
+            <td><button type="button" class="btn ${item.active ? "btn-ghost" : "btn-primary"}" style="padding:0.35rem 0.5rem" data-toggle-item="${item.code}">${item.active ? "Deactivate" : "Activate"}</button></td>
+          </tr>`).join("")}</tbody>
+      </table>` : `<div class="maintenance-empty">No items found for this vendor.</div>`;
+    }
+
+    function addVendor() {
+      const form = document.getElementById("addVendorForm");
+      document.getElementById("newVendorName").value = "";
+      document.getElementById("addVendorError").style.display = "none";
+      form.style.display = "block";
+      document.getElementById("newVendorName").focus();
+    }
+
+    function submitNewVendor() {
+      const raw = document.getElementById("newVendorName").value.trim();
+      const errEl = document.getElementById("addVendorError");
+      if (!raw) { errEl.textContent = "Vendor name is required"; errEl.style.display = "block"; return; }
+      const vendor = raw.replaceAll(" ", "_");
+      if (getVendors().includes(vendor)) { errEl.textContent = `"${raw}" already exists`; errEl.style.display = "block"; return; }
+      vendorSettings[vendor] = { active: true };
+      selectedVendor = vendor;
+      save();
+      document.getElementById("addVendorForm").style.display = "none";
+      renderVendorMaintenance();
+      renderVendorFilter();
+      toast(`${raw} added`);
+    }
+
+    function cancelNewVendor() {
+      document.getElementById("addVendorForm").style.display = "none";
+    }
+
+    function addCatalogItem() {
+      if (!selectedVendor) return;
+      const form = document.getElementById("addItemForm");
+      document.getElementById("addItemVendorLabel").textContent = selectedVendor.replace(/_/g, " ");
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemCode").value = "";
+      document.getElementById("newItemPrice").value = "0.00";
+      document.getElementById("addItemError").style.display = "none";
+      form.style.display = "block";
+      document.getElementById("newItemName").focus();
+    }
+
+    function submitNewItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const code = document.getElementById("newItemCode").value.trim().toUpperCase();
+      const price = Number(document.getElementById("newItemPrice").value || 0);
+      const errEl = document.getElementById("addItemError");
+      if (!name) { errEl.textContent = "Item name is required"; errEl.style.display = "block"; return; }
+      if (!code) { errEl.textContent = "Item code is required"; errEl.style.display = "block"; return; }
+      if (catalog.some((item) => item.code === code)) { errEl.textContent = `Code "${code}" is already in use`; errEl.style.display = "block"; return; }
+      catalog.push({ vendor: selectedVendor, name, code, price: Math.max(0, price), active: true });
+      save();
+      document.getElementById("addItemForm").style.display = "none";
+      renderVendorMaintenance();
+      renderVendorFilter();
+      toast(`${name} added`);
+    }
+
+    function cancelNewItem() {
+      document.getElementById("addItemForm").style.display = "none";
+    }
+
+    function renderDenoms() {
+      document.getElementById("denomList").innerHTML = DENOMS.map((d) => `
+        <div class="denom">
+          <span>${d.label}</span>
+          <input type="number" min="0" step="1" value="0" data-denom="${d.id}" />
+          <strong data-denom-total="${d.id}">$0.00</strong>
+        </div>`).join("");
+      if (spreadsheetEod) applyEodSeedFields();
+    }
+
+    function addItem(item, asRefund = false) {
+      if (!item) {
+        toast("No matching item");
+        return;
+      }
+      const qty = (asRefund || refundMode) ? -1 : 1;
+      const existing = cart.find((l) => l.code === item.code && l.qty * qty > 0 && !l.isFree && l.price === item.price);
+      if (existing) existing.qty += qty;
+      else {
+        cart.push({
+          ...item,
+          listPrice: item.price,
+          qty,
+          isFree: false
+        });
+      }
+      refundMode = false;
+      document.getElementById("search").value = "";
+      document.getElementById("results").classList.remove("open");
+      renderCart();
+      toast(`${qty < 0 ? "Refund line" : "Added"}: ${item.name}`);
+    }
+
+    function findItem(q) {
+      const list = filtered(q);
+      if (!list.length) return null;
+      const exact = list.find((i) => i.code.toLowerCase() === q.trim().toLowerCase());
+      return exact || list[0];
+    }
+
+    function buildReceipt(sale) {
+      const lines = [
+        "Woodstock Farm Market",
+        "MarketTill sample receipt",
+        "--------------------------------",
+        `Txn #${sale.id}`,
+        `Operator: ${sale.operator}`,
+        `Time: ${sale.time}`,
+        "--------------------------------",
+        ...sale.lines.map((l) => {
+          const flag = l.isFree ? " [FREE]" : (l.qty < 0 ? " [REFUND]" : "");
+          return `${l.qty} x ${l.name}${flag}\n  ${l.vendor.replaceAll("_", " ")} (${l.code})  ${money(lineTotal(l))}`;
+        }),
+        "--------------------------------",
+        `SUBTOTAL                 ${money(sale.subtotal)}`
+      ];
+      if (sale.giftUsed) lines.push(`GIFT ${sale.giftCode}           -${money(sale.giftUsed)}`);
+      lines.push(`TOTAL                    ${money(sale.total)}`);
+      if (sale.cash) lines.push(`Cash                     ${money(sale.cash)}`);
+      if (sale.debit) lines.push(`Debit                    ${money(sale.debit)}`);
+      if (sale.change) lines.push(`Change                   ${money(sale.change)}`);
+      lines.push("--------------------------------", "Thank you for shopping local!");
+      return lines.join("\n");
+    }
+
+    function showReceipt(sale) {
+      document.getElementById("receiptBody").textContent = buildReceipt(sale);
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function openReprintPicker(focusLookup = false) {
+      const box = document.getElementById("recentReceiptList");
+      const recent = [...sales].slice(-10).reverse();
+      if (!recent.length) {
+        box.innerHTML = `<div class="empty" style="padding:0.75rem 0">No sales yet to reprint.</div>`;
+      } else {
+        box.innerHTML = recent.map((s) => `
+          <button type="button" class="recent-receipt" data-recent-receipt="${s.id}">
+            <span>
+              <strong>#${s.id} · ${money(s.total)} · ${(s.method || "").toUpperCase()}</strong>
+              <small>${s.operator} · ${s.time} · ${s.lines.length} line(s)</small>
+            </span>
+            <span class="btn btn-secondary" style="padding:0.35rem 0.6rem;font-size:0.8rem;pointer-events:none">Reprint</span>
+          </button>`).join("");
+      }
+      document.getElementById("lookupTxn").value = sales.length ? sales[sales.length - 1].id : "";
+      document.getElementById("lookupModal").classList.add("open");
+      if (focusLookup) {
+        setTimeout(() => {
+          const input = document.getElementById("lookupTxn");
+          input.focus();
+          input.select();
+        }, 50);
+      }
+    }
+
+    function updatePayFields() {
+      const due = amountDue();
+      document.getElementById("payDue").textContent = money(due);
+      const cash = payMethod === "cash" || payMethod === "split";
+      const debit = payMethod === "debit" || payMethod === "split";
+      document.getElementById("cashField").style.display = cash ? "" : "none";
+      document.getElementById("debitField").style.display = debit ? "" : "none";
+      document.getElementById("changeField").style.display = cash ? "" : "none";
+      if (payMethod === "cash") {
+        document.getElementById("cashIn").value = Math.max(due, 0).toFixed(2);
+        document.getElementById("debitAmt").value = "0";
+      } else if (payMethod === "debit") {
+        document.getElementById("cashIn").value = "0";
+        document.getElementById("debitAmt").value = Math.max(due, 0).toFixed(2);
+      } else {
+        const half = round2(due / 2);
+        document.getElementById("debitAmt").value = half.toFixed(2);
+        document.getElementById("cashIn").value = round2(due - half).toFixed(2);
+      }
+      updateChange();
+    }
+
+    function updateChange() {
+      const due = amountDue();
+      const cashIn = Number(document.getElementById("cashIn").value || 0);
+      const debit = Number(document.getElementById("debitAmt").value || 0);
+      const toward = payMethod === "cash" ? cashIn : payMethod === "debit" ? debit : cashIn + debit;
+      const change = payMethod === "debit" ? 0 : Math.max(0, round2(toward - due));
+      document.getElementById("changeDue").value = money(change);
+    }
+
+    function openPay() {
+      if (!cart.length) return toast("Add at least one item first");
+      // Allow negative-only refund carts
+      payMethod = amountDue() === 0 && cartSubtotal() <= 0 ? "cash" : "cash";
+      document.querySelectorAll("#payToggle button").forEach((b) => b.classList.toggle("active", b.dataset.pay === "cash"));
+      updatePayFields();
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function completeSale() {
+      const subtotal = cartSubtotal();
+      const due = amountDue();
+      let cash = Number(document.getElementById("cashIn").value || 0);
+      let debit = Number(document.getElementById("debitAmt").value || 0);
+      if (payMethod === "cash") debit = 0;
+      if (payMethod === "debit") cash = 0;
+
+      if (due > 0) {
+        const paid = round2((payMethod === "cash" ? cash : 0) + (payMethod === "debit" ? debit : 0) + (payMethod === "split" ? cash + debit : 0));
+        // For cash, tender can exceed due (change). For debit/split, must cover.
+        if (payMethod === "cash" && cash + 0.001 < due) return toast("Cash received is less than amount due");
+        if (payMethod === "debit" && debit + 0.001 < due) return toast("Debit amount is less than amount due");
+        if (payMethod === "split" && cash + debit + 0.001 < due) return toast("Cash + debit must cover amount due");
+      }
+
+      // Normalize recorded cash/debit to amounts applied to sale (not tender)
+      let cashApplied = 0, debitApplied = 0, change = 0, tendered = 0;
+      if (due <= 0) {
+        // Pure refund / zero due
+        cashApplied = due; // negative or zero
+        change = 0;
+      } else if (payMethod === "cash") {
+        tendered = cash;
+        cashApplied = due;
+        change = round2(cash - due);
+      } else if (payMethod === "debit") {
+        debitApplied = due;
+      } else {
+        debitApplied = Math.min(debit, due);
+        cashApplied = round2(due - debitApplied);
+        tendered = cash;
+        change = round2(Math.max(0, cash - cashApplied));
+      }
+
+      // Apply gift balance permanently in demo
+      if (appliedGift && appliedGift.used > 0) {
+        gifts[appliedGift.code].left = round2(gifts[appliedGift.code].left - appliedGift.used);
+      }
+
+      const sale = {
+        id: txn,
+        operator: document.getElementById("operator").value,
+        method: payMethod,
+        subtotal,
+        total: due,
+        cash: cashApplied,
+        debit: debitApplied,
+        change,
+        tendered,
+        giftCode: appliedGift ? appliedGift.code : null,
+        giftUsed: giftUsed(),
+        time: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        lines: cart.map((l) => ({ ...l }))
+      };
+      sales.push(sale);
+      txn += 1;
+      cart = [];
+      appliedGift = null;
+      save();
+      document.getElementById("payModal").classList.remove("open");
+      renderCart();
+      renderHistory();
+      renderVendorReport();
+      toast(payMethod === "cash" || change > 0 ? "Sale saved · drawer opened (demo)" : "Sale saved");
+      showReceipt(sale);
+    }
+
+    function countedCash() {
+      const bills = DENOMS.reduce((sum, d) => {
+        const qty = Number(document.querySelector(`[data-denom="${d.id}"]`)?.value || 0);
+        return sum + qty * d.value;
+      }, 0);
+      const rolled = Number(document.getElementById("rolledCoins")?.value || 0);
+      return round2(bills + rolled);
+    }
+
+    function calcEod() {
+      const start = Number(document.getElementById("startCash").value || 0);
+      const paidOut = Number(document.getElementById("paidOut").value || 0);
+      const sample = sessionTotals();
+      const dayCash = spreadsheetEod ? SEED_EOD.dayCash : sample.cash;
+      const dayDebit = spreadsheetEod ? SEED_EOD.dayDebit : sample.debit;
+      const dayTotal = spreadsheetEod ? SEED_EOD.dayTotal : sample.total;
+      const expected = round2(start + dayCash - paidOut);
+      const counted = countedCash();
+      const variance = round2(counted - expected);
+      document.getElementById("eodDayCash").textContent = money(dayCash);
+      document.getElementById("eodExpected").textContent = money(expected);
+      document.getElementById("eodCounted").textContent = money(counted);
+      const varEl = document.getElementById("eodVar");
+      varEl.textContent = money(variance);
+      varEl.style.color = Math.abs(variance) < 0.02 ? "var(--ok)" : "var(--danger)";
+      document.getElementById("eodDebit").textContent = money(dayDebit);
+      document.getElementById("eodSales").textContent = money(dayTotal);
+      DENOMS.forEach((d) => {
+        const qty = Number(document.querySelector(`[data-denom="${d.id}"]`).value || 0);
+        document.querySelector(`[data-denom-total="${d.id}"]`).textContent = money(qty * d.value);
+      });
+      const banner = document.getElementById("eodBanner");
+      if (banner) banner.style.display = spreadsheetEod ? "" : "none";
+      return { start, paidOut, expected, counted, variance, dayCash, dayDebit, dayTotal, sample };
+    }
+
+    // Navigation (Catalog + History require manager password)
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => requestView(btn.dataset.view));
+    });
+
+    document.getElementById("managerUnlockBtn").addEventListener("click", () => {
+      const input = document.getElementById("managerPassword");
+      const err = document.getElementById("managerPasswordError");
+      if (input.value !== MANAGER_PASSWORD) {
+        err.textContent = "Incorrect password";
+        err.style.display = "block";
+        input.select();
+        return;
+      }
+      setManagerUnlocked(true);
+      const view = pendingManagerView || "catalog";
+      closeManagerGate();
+      activateView(view);
+      toast("Manager area unlocked");
+    });
+    document.getElementById("managerCancelBtn").addEventListener("click", closeManagerGate);
+    document.getElementById("managerPassword").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("managerUnlockBtn").click();
+    });
+    document.getElementById("lockManagerBtn").addEventListener("click", () => {
+      setManagerUnlocked(false);
+      activateView("sell");
+      toast("Manager area locked");
+    });
+    setManagerUnlocked(isManagerUnlocked());
+
+    // Catalog maintenance
+    document.getElementById("vendorSearch").addEventListener("input", renderVendorMaintenance);
+    document.getElementById("itemSearch").addEventListener("input", renderVendorMaintenance);
+    document.getElementById("addVendorBtn").addEventListener("click", addVendor);
+    document.getElementById("addVendorSaveBtn").addEventListener("click", submitNewVendor);
+    document.getElementById("addVendorCancelBtn").addEventListener("click", cancelNewVendor);
+    document.getElementById("newVendorName").addEventListener("keydown", function(e) { if (e.key === "Enter") submitNewVendor(); });
+    document.getElementById("addItemBtn").addEventListener("click", addCatalogItem);
+    document.getElementById("addItemSaveBtn").addEventListener("click", submitNewItem);
+    document.getElementById("addItemCancelBtn").addEventListener("click", cancelNewItem);
+    document.getElementById("newItemCode").addEventListener("input", function() { this.value = this.value.toUpperCase(); });
+    document.getElementById("vendorList").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-select-vendor]");
+      if (!button) return;
+      selectedVendor = button.dataset.selectVendor;
+      document.getElementById("itemSearch").value = "";
+      renderVendorMaintenance();
+    });
+    document.getElementById("itemMaintenance").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-toggle-item]");
+      if (!button) return;
+      const item = catalog.find((entry) => entry.code === button.dataset.toggleItem);
+      if (!item) return;
+      item.active = !item.active;
+      save();
+      renderVendorMaintenance();
+      renderVendorFilter();
+      toast(`${item.name} ${item.active ? "activated" : "deactivated"}`);
+    });
+    document.getElementById("itemMaintenance").addEventListener("change", (event) => {
+      const input = event.target;
+      const code = input.dataset.itemName || input.dataset.itemCode || input.dataset.itemPrice;
+      if (!code) return;
+      const item = catalog.find((entry) => entry.code === code);
+      if (!item) return;
+      if (input.dataset.itemName) item.name = input.value.trim() || item.name;
+      if (input.dataset.itemPrice) item.price = Math.max(0, Number(input.value) || 0);
+      if (input.dataset.itemCode) {
+        const nextCode = input.value.trim().toUpperCase();
+        if (!nextCode) return renderVendorMaintenance();
+        if (nextCode !== item.code && catalog.some((entry) => entry.code === nextCode)) {
+          toast("That item code is already in use");
+          return renderVendorMaintenance();
+        }
+        item.code = nextCode;
+      }
+      save();
+      renderVendorMaintenance();
+      renderVendorFilter();
+      toast("Catalog saved");
+    });
+    document.getElementById("catalogVendorMeta").addEventListener("click", (event) => {
+      if (event.target.id !== "toggleVendorBtn" || !selectedVendor) return;
+      vendorSettings[selectedVendor] = { active: !vendorIsActive(selectedVendor) };
+      save();
+      renderVendorMaintenance();
+      renderVendorFilter();
+      toast(`${displayVendor(selectedVendor)} ${vendorIsActive(selectedVendor) ? "activated" : "deactivated"}`);
+    });
+    document.getElementById("saveCatalogBtn").addEventListener("click", () => {
+      save();
+      toast("Catalog changes saved in this demo");
+    });
+
+    // Search / add
+    document.getElementById("vendorFilter").addEventListener("change", () => {
+      renderResults(document.getElementById("search").value, true);
+    });
+    const search = document.getElementById("search");
+    search.addEventListener("input", () => { activeIdx = 0; renderResults(search.value, true); });
+    search.addEventListener("focus", () => renderResults(search.value, true));
+    search.addEventListener("keydown", (e) => {
+      const buttons = [...document.querySelectorAll("#results button[data-code]")];
+      if (e.key === "ArrowDown" && buttons.length) {
+        e.preventDefault(); activeIdx = Math.min(buttons.length - 1, activeIdx + 1); renderResults(search.value, true);
+      } else if (e.key === "ArrowUp" && buttons.length) {
+        e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); renderResults(search.value, true);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (activeIdx >= 0 && buttons[activeIdx]) addItem(catalog.find((i) => i.code === buttons[activeIdx].dataset.code));
+        else addItem(findItem(search.value));
+      } else if (e.key === "Escape") document.getElementById("results").classList.remove("open");
+    });
+    document.getElementById("results").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-code]");
+      if (b) addItem(catalog.find((i) => i.code === b.dataset.code));
+    });
+    document.getElementById("addBtn").addEventListener("click", () => addItem(findItem(search.value)));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) document.getElementById("results").classList.remove("open");
+    });
+
+    // Cart actions
+    document.getElementById("cart").addEventListener("click", (e) => {
+      const rem = e.target.closest("[data-remove]");
+      const inc = e.target.closest("[data-inc]");
+      const dec = e.target.closest("[data-dec]");
+      const free = e.target.closest("[data-free]");
+      if (rem) { cart.splice(Number(rem.dataset.remove), 1); renderCart(); }
+      if (inc) {
+        const i = Number(inc.dataset.inc);
+        cart[i].qty += cart[i].qty < 0 ? -1 : 1;
+        if (cart[i].qty === 0) cart[i].qty = cart[i].qty < 0 ? -1 : 1;
+        renderCart();
+      }
+      if (dec) {
+        const i = Number(dec.dataset.dec);
+        if (cart[i].qty > 0) cart[i].qty = Math.max(1, cart[i].qty - 1);
+        else cart[i].qty = Math.min(-1, cart[i].qty + 1);
+        renderCart();
+      }
+      if (free) {
+        const i = Number(free.dataset.free);
+        if (cart[i].isFree) {
+          cart[i].isFree = false;
+          cart[i].price = cart[i].listPrice;
+        } else {
+          cart[i].isFree = true;
+          cart[i].price = 0;
+        }
+        renderCart();
+      }
+    });
+    document.getElementById("cart").addEventListener("input", (e) => {
+      if (e.target.matches("[data-qty]")) {
+        const i = Number(e.target.dataset.qty);
+        let q = Number(e.target.value);
+        if (!q) q = cart[i].qty < 0 ? -1 : 1;
+        cart[i].qty = q;
+        renderCart();
+      }
+      if (e.target.matches("[data-price]")) {
+        const i = Number(e.target.dataset.price);
+        cart[i].price = Math.max(0, Number(e.target.value) || 0);
+        cart[i].isFree = cart[i].price === 0;
+        renderCart();
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!cart.length) return;
+      cart = [];
+      appliedGift = null;
+      renderCart();
+      toast("Cart cleared");
+    });
+    document.getElementById("refundModeBtn").addEventListener("click", () => {
+      refundMode = !refundMode;
+      renderCart();
+      toast(refundMode ? "Refund mode on — add the returned item" : "Refund mode off");
+      if (refundMode) search.focus();
+    });
+    document.getElementById("drawerBtn").addEventListener("click", () => toast("Cash drawer kick sent (demo)"));
+    document.getElementById("finishBtn").addEventListener("click", openPay);
+
+    // Gift
+    document.getElementById("giftBtn").addEventListener("click", () => {
+      document.getElementById("giftCode").value = appliedGift?.code || "";
+      document.getElementById("giftModal").classList.add("open");
+    });
+    document.getElementById("applyGift").addEventListener("click", () => {
+      const code = document.getElementById("giftCode").value.trim().toUpperCase();
+      const g = gifts[code];
+      if (!g) return toast("Unknown gift code — try GC302, GC304, or GC306");
+      if (g.left <= 0) return toast("That gift certificate has no balance left");
+      const sub = cartSubtotal();
+      if (sub <= 0) return toast("Add positive sale items before applying a gift");
+      const used = round2(Math.min(g.left, sub));
+      appliedGift = { code, used };
+      document.getElementById("giftModal").classList.remove("open");
+      renderCart();
+      toast(`Applied ${code} for ${money(used)} (left after sale: ${money(g.left - used)})`);
+    });
+    document.getElementById("clearGift").addEventListener("click", () => {
+      appliedGift = null;
+      renderCart();
+      document.getElementById("giftModal").classList.remove("open");
+      toast("Gift removed from this sale");
+    });
+    document.getElementById("cancelGift").addEventListener("click", () => document.getElementById("giftModal").classList.remove("open"));
+
+    // Pay
+    document.querySelectorAll("#payToggle button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        payMethod = btn.dataset.pay;
+        document.querySelectorAll("#payToggle button").forEach((b) => b.classList.toggle("active", b === btn));
+        updatePayFields();
+      });
+    });
+    document.getElementById("cashIn").addEventListener("input", updateChange);
+    document.getElementById("debitAmt").addEventListener("input", updateChange);
+    document.querySelector(".cash-quick").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cash]");
+      if (!b) return;
+      const due = amountDue();
+      const v = b.dataset.cash === "exact" ? due : Number(b.dataset.cash);
+      document.getElementById("cashIn").value = Math.max(v, 0).toFixed(2);
+      updateChange();
+    });
+    document.getElementById("confirmPay").addEventListener("click", completeSale);
+    document.getElementById("cancelPay").addEventListener("click", () => document.getElementById("payModal").classList.remove("open"));
+    document.getElementById("payModal").addEventListener("click", (e) => { if (e.target.id === "payModal") e.currentTarget.classList.remove("open"); });
+
+    // Receipt / history
+    document.getElementById("nextSale").addEventListener("click", () => {
+      document.getElementById("receiptModal").classList.remove("open");
+      document.querySelector('.nav button[data-view="sell"]').click();
+      search.focus();
+    });
+    document.getElementById("closeReceipt").addEventListener("click", () => document.getElementById("receiptModal").classList.remove("open"));
+    document.getElementById("receiptModal").addEventListener("click", (e) => { if (e.target.id === "receiptModal") e.currentTarget.classList.remove("open"); });
+    document.getElementById("historyList").addEventListener("click", (e) => {
+      const receiptBtn = e.target.closest("[data-receipt]");
+      if (receiptBtn) {
+        const sale = sales.find((s) => String(s.id) === receiptBtn.dataset.receipt);
+        if (sale) showReceipt(sale);
+        return;
+      }
+      const row = e.target.closest(".hist-item");
+      if (!row) return;
+      const wasOpen = row.classList.contains("open");
+      document.querySelectorAll(".hist-item.open").forEach((el) => el.classList.remove("open"));
+      if (!wasOpen) row.classList.add("open");
+    });
+    document.getElementById("reprintLookupBtn").addEventListener("click", () => openReprintPicker(true));
+    document.getElementById("recentReceiptsBtn").addEventListener("click", () => openReprintPicker(false));
+    document.getElementById("recentReceiptsHistoryBtn").addEventListener("click", () => openReprintPicker(false));
+    document.getElementById("recentReceiptList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-recent-receipt]");
+      if (!btn) return;
+      const sale = sales.find((s) => String(s.id) === btn.dataset.recentReceipt);
+      if (!sale) return toast("Transaction not found");
+      document.getElementById("lookupModal").classList.remove("open");
+      showReceipt(sale);
+    });
+    document.getElementById("doLookup").addEventListener("click", () => {
+      const id = document.getElementById("lookupTxn").value;
+      const sale = sales.find((s) => String(s.id) === String(id));
+      if (!sale) return toast("Transaction not found in this session");
+      document.getElementById("lookupModal").classList.remove("open");
+      showReceipt(sale);
+    });
+    document.getElementById("cancelLookup").addEventListener("click", () => document.getElementById("lookupModal").classList.remove("open"));
+    document.getElementById("lookupModal").addEventListener("click", (e) => {
+      if (e.target.id === "lookupModal") e.currentTarget.classList.remove("open");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!sales.length) return toast("No sales to export");
+      const rows = [["Txn","Time","Operator","Method","Vendor","Item","Code","Qty","Price","LineTotal","GiftCode","GiftUsed"]];
+      for (const s of sales) for (const l of s.lines) {
+        rows.push([s.id, s.time, s.operator, s.method, l.vendor, l.name, l.code, l.qty, l.price, lineTotal(l).toFixed(2), s.giftCode || "", s.giftUsed || 0]);
+      }
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replaceAll('"','""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "markettill-sample-sales.csv";
+      a.click();
+      toast("CSV downloaded");
+    });
+
+    // EOD
+    document.getElementById("denomList").addEventListener("input", calcEod);
+    document.getElementById("rolledCoins").addEventListener("input", calcEod);
+    document.getElementById("startCash").addEventListener("input", calcEod);
+    document.getElementById("paidOut").addEventListener("input", calcEod);
+    document.getElementById("eodCalcBtn").addEventListener("click", () => {
+      const r = calcEod();
+      toast(Math.abs(r.variance) < 0.01 ? "Till balances" : `Variance ${money(r.variance)}`);
+    });
+    document.getElementById("eodPrintBtn").addEventListener("click", () => {
+      const r = calcEod();
+      const text = [
+        "Woodstock Farm Market",
+        "END OF DAY (sample)",
+        "--------------------------------",
+        `Operator: ${document.getElementById("operator").value}`,
+        `Time: ${new Date().toLocaleString()}`,
+        "--------------------------------",
+        `Sample sales shown      ${r.sample.count}`,
+        `CN$ cash (full day)     ${money(r.dayCash)}`,
+        `CN$ debit (full day)    ${money(r.dayDebit)}`,
+        `Gift (sample session)   ${money(r.sample.gift)}`,
+        `Gross sales (full day)  ${money(r.dayTotal)}`,
+        "--------------------------------",
+        `Beginning cash          ${money(r.start)}`,
+        `Cash paid out           ${money(r.paidOut)}`,
+        `Expected in till        ${money(r.expected)}`,
+        `Counted in till         ${money(r.counted)}`,
+        `Variance                ${money(r.variance)}`,
+        "--------------------------------"
+      ].join("\n");
+      document.getElementById("receiptBody").textContent = text;
+      document.getElementById("receiptModal").classList.add("open");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("Reload spreadsheet sample sales and end-of-day figures?")) return;
+      cart = []; appliedGift = null; refundMode = false;
+      applySeedData();
+      renderDenoms();
+      renderCart(); renderHistory(); renderVendorReport(); renderVendorMaintenance(); renderVendorFilter(); calcEod();
+      toast("Reloaded Aug 8 sample from spreadsheet");
+    });
+
+    function tick() {
+      document.getElementById("clock").textContent = new Date().toLocaleString([], {
+        weekday: "short", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    load();
+    renderVendorFilter();
+    renderVendorMaintenance();
+    renderDenoms();
+    if (spreadsheetEod) applyEodSeedFields();
+    renderCart();
+    renderHistory();
+    renderVendorReport();
+    calcEod();
+    tick();
+    setInterval(tick, 30000);
+
+    const pitchLink = document.getElementById("pitchLink");
+    if (pitchLink) {
+      pitchLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        requestView("help");
+      });
+    }
+
+    // Deep-link support: #help / #history / #catalog / #eod (manager views still ask for password)
+    const hashView = (location.hash || "").replace("#", "").replace("view-", "");
+    if (hashView && document.querySelector(`.nav button[data-view="${hashView}"]`)) {
+      requestView(hashView);
+    }
+  </script>
+</body>
+</html>

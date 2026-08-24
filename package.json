@@ -1,0 +1,49 @@
+{
+  "name": "markettill",
+  "version": "0.1.0",
+  "description": "MarketTill sample register for farm markets",
+  "main": "electron/main.js",
+  "author": "MarketTill",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.markettill.register",
+    "productName": "MarketTill",
+    "copyright": "Copyright © MarketTill",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MarketTill-${version}-portable.${ext}"
+    },
+    "portable": {
+      "artifactName": "MarketTill-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
