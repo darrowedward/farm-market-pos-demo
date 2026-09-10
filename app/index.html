@@ -879,35 +879,10 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="../catalog-data.js"></script>
   <script>
-    const CATALOG = [
-      { vendor: "Willow_Wild", name: "Socks", code: "WW6", price: 6 },
-      { vendor: "Willow_Wild", name: "Mittens", code: "WW12", price: 12 },
-      { vendor: "Willow_Wild", name: "Hat", code: "WW20", price: 20 },
-      { vendor: "Homegrown", name: "Sourdough loaf - whole", code: "HG001", price: 10 },
-      { vendor: "Homegrown", name: "Sourdough loaf - half", code: "HG002", price: 6 },
-      { vendor: "Homegrown", name: "Chicken eggs - doz", code: "HG009", price: 7 },
-      { vendor: "Homegrown", name: "Whipped tallow cream", code: "HG008", price: 18 },
-      { vendor: "Whalen_Apiaries", name: "Honey $9", code: "WAH9", price: 9 },
-      { vendor: "Whalen_Apiaries", name: "Honey $18", code: "WAH18", price: 18 },
-      { vendor: "Whalen_Apiaries", name: "Candles $10", code: "WAC10", price: 10 },
-      { vendor: "Whalen_Apiaries", name: "Bee Pollen", code: "WABP", price: 15 },
-      { vendor: "Cedar_Springs", name: "Oatmeal - 910g", code: "CS026", price: 8.55 },
-      { vendor: "Cedar_Springs", name: "Navy Beans - 910g", code: "CS012", price: 6.75 },
-      { vendor: "Cedar_Springs", name: "Apple Cider Vinegar", code: "CS005", price: 7.95 },
-      { vendor: "Rich_Wine", name: "River Mist", code: "RW1", price: 15 },
-      { vendor: "Rich_Wine", name: "Serenity", code: "RW2", price: 16 },
-      { vendor: "Amy_Chomyn", name: "Cheesecake-$5", code: "AC5", price: 5 },
-      { vendor: "Amy_Chomyn", name: "Bath Bomb Sm", code: "ACB1", price: 4 },
-      { vendor: "Back_Acre", name: "Carrots", code: "BAC4", price: 4.25 },
-      { vendor: "Back_Acre", name: "Salad Mix", code: "BASM", price: 6 },
-      { vendor: "Old_Stone", name: "Head Lettuce", code: "OS3", price: 3.5 },
-      { vendor: "Radicle_Root", name: "Tea Blends", code: "RRH1", price: 8 },
-      { vendor: "Maple_Ridge", name: "Day Cream", code: "MR3", price: 15 },
-      { vendor: "Hammer", name: "Bracelet-Mystery", code: "HTC002", price: 16 },
-      { vendor: "Market", name: "Bags-Biodegradable", code: "BAGS", price: 0.35 },
-      { vendor: "Market", name: "Pop", code: "POP", price: 2 }
-    ];
+    const CATALOG = window.MARKET_CATALOG;
+    const CATALOG_SEED_VERSION = window.MARKET_CATALOG_VERSION;
 
     const GIFT_SEED = {
       GC302: { amount: 15, left: 15 },
@@ -1008,6 +983,7 @@ const SEED_EOD = {
     let gifts = structuredClone(GIFT_SEED);
     let catalog = CATALOG.map((item) => ({ ...item, active: true }));
     let vendorSettings = {};
+    let catalogSeedVersion = CATALOG_SEED_VERSION;
     let selectedVendor = "";
     let txn = 181460;
     let payMethod = "cash";
@@ -1041,6 +1017,7 @@ const SEED_EOD = {
       gifts = structuredClone(GIFT_SEED);
       catalog = CATALOG.map((item) => ({ ...item, active: true }));
       vendorSettings = {};
+      catalogSeedVersion = CATALOG_SEED_VERSION;
       selectedVendor = "";
       spreadsheetEod = true;
       applyEodSeedFields();
@@ -1072,13 +1049,20 @@ const SEED_EOD = {
           catalog = d.catalog || CATALOG.map((item) => ({ ...item, active: true }));
           vendorSettings = d.vendorSettings || {};
           spreadsheetEod = d.spreadsheetEod !== false;
+          // If the shared demo catalog has been updated since this browser last
+          // saved, refresh the item list but keep sales/txn/gifts history intact.
+          if (d.catalogSeedVersion !== CATALOG_SEED_VERSION) {
+            catalog = CATALOG.map((item) => ({ ...item, active: true }));
+            vendorSettings = {};
+          }
+          catalogSeedVersion = CATALOG_SEED_VERSION;
           if (sales.length) return;
         }
       } catch (_) {}
       applySeedData();
     }
     function save() {
-      store.setItem(KEY, JSON.stringify({ sales, txn, gifts, catalog, vendorSettings, spreadsheetEod }));
+      store.setItem(KEY, JSON.stringify({ sales, txn, gifts, catalog, vendorSettings, spreadsheetEod, catalogSeedVersion }));
     }
 
     function sessionTotals() {

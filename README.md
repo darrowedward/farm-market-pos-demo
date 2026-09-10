@@ -7,6 +7,7 @@ Farm market POS sample — web demo + Electron desktop app.
 - Pitch: open `index.html`
 - Register: open `till.html`
 - Manager password for Catalog / History: `WFMW`
+- Demo catalog: `catalog-data.js` seeds ~26 vendors and ~160 items shared by `till.html`, `app/index.html`, and `MarketTill-Sample-Register.html`
 
 ## Desktop app
 
