@@ -6,7 +6,7 @@ Farm market POS sample — web demo + Electron desktop app.
 
 - Pitch: open `index.html`
 - Register: open `till.html`
-- Manager password for Catalog / History: `1967`
+- Manager password for Catalog / History: `WFMW`
 
 ## Desktop app
 
