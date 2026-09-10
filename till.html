@@ -173,6 +173,15 @@
       box-shadow: none;
       overflow: hidden;
     }
+    /* Let the item search dropdown escape the Current sale card */
+    .sell-grid > .panel:first-child {
+      overflow: visible;
+      position: relative;
+      z-index: 5;
+    }
+    .sell-grid > .panel:first-child .panel-h {
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
     .panel-h {
       padding: 0.85rem 1rem;
       border-bottom: 1px solid var(--line);
